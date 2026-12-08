@@ -1,0 +1,10 @@
+#!/bin/sh
+'''exec' "/home/christopher/Documentos/CHRISTOPHER/ESCUELA DE VACACIONES 2026 DICIEMBRE/LABORATORIO BASES 2/Practica/SBD2_202200057_practica_VD2026/.venv/bin/python3" "$0" "$@"
+' '''
+# -*- coding: utf-8 -*-
+import re
+import sys
+from jupyter_core.command import main
+if __name__ == '__main__':
+    sys.argv[0] = re.sub(r'(-script\.pyw|\.exe)?$', '', sys.argv[0])
+    sys.exit(main())
