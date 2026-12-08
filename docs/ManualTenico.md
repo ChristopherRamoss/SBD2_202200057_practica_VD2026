@@ -22,3 +22,13 @@
 | Venta → Detalle | 1:N |
 | Producto → Detalle | 1:N |
 | Categoría → Producto | 1:N |
+
+
+
+Esto es una prueba para ver si funciona la rama de Git
+Esto es una prueba para ver si funciona la rama de Git
+Esto es una prueba para ver si funciona la rama de Git
+Esto es una prueba para ver si funciona la rama de Git
+vEsto es una prueba para ver si funciona la rama de Git
+Esto es una prueba para ver si funciona la rama de Git
+vv
