@@ -56,3 +56,20 @@ Filtrar en este caso por 'PRUEBA'
 --- 
 * docker exec -it pg_primary psql -U postgres -d ventas -P pager=off -c "SELECT * FROM fn_consultar_bitacora('PRUEBA');"
 
+
+# Procesar Venta 
+
+Ejecuta el archivo 03_sp_procesar_ventas.sql en el contenedor Exito = CREATE PROCEDITURE
+
+Ejecuta el procesamiento. Puede tardar pq son muchos registros 
+
+Comprobar si se insertaron leyendo verificacion.sql
+
+
+
+
+* docker exec -i pg_primary psql -U postgres -d ventas -v ON_ERROR_STOP=1 < sql/03_sp_procesar_ventas.sql
+
+* docker exec -it pg_primary psql -U postgres -d ventas -P pager=off -c "CALL sp_procesar_ventas();"
+
+* docker exec -i pg_primary psql -U postgres -d ventas -P pager=off < sql/05_verificacion.sql
