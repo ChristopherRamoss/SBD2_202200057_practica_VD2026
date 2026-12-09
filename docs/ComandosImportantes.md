@@ -5,8 +5,9 @@
     ### Si el contenedor esta pero esta detenido usar
     * docker compose up -d
     * docker compose ps
-----
 
+
+# Schema.sql 
 ### Para ver las 6 tablas de "01_schema.sql" usamos en la raiz
 * docker exec -i pg_primary psql -U postgres -d ventas -v ON_ERROR_STOP=1 < sql/01_schema.sql
 * docker exec -it pg_primary psql -U postgres -d ventas -c "\dt"
@@ -32,4 +33,26 @@ Contador de cuantos registros se importaron
 Mostramos los datos con formato tabla 
 
 * docker exec -it pg_primary psql -U postgres -d ventas -P pager=off -c "SELECT * FROM staging_ventas LIMIT 5;"
----
+
+
+
+# bitacora.sql 
+
+
+### comandos de pruebas ejecutados en orden
+
+Ejecutar las instrucciones de 02_bitacora.sql
+
+Registrar una prueba en la bitacora
+
+Mostrar los eventos registrados GENERALES
+
+Filtrar en este caso por 'PRUEBA'
+
++ docker exec -i pg_primary psql -U postgres -d ventas -v ON_ERROR_STOP=1 < sql/02_bitacora.sql
+* docker exec -it pg_primary psql -U postgres -d ventas -P pager=off -c "CALL sp_registrar_bitacora('PRUEBA', 'ninguna', 'evento de prueba');"
+
+* docker exec -it pg_primary psql -U postgres -d ventas -P pager=off -c "SELECT * FROM fn_consultar_bitacora();"
+--- 
+* docker exec -it pg_primary psql -U postgres -d ventas -P pager=off -c "SELECT * FROM fn_consultar_bitacora('PRUEBA');"
+
