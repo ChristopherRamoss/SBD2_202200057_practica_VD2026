@@ -201,3 +201,42 @@ docker rm -f pg_secondary
 docker exec pg_primary rm -rf /tmp/base_backup
 ```
 
+
+# SCRIPT .sh
+
+```bash
+./scripts/cargar_ventas.sh data/ventas.csv
+echo "Código de salida: $?"
+```
+
+### revision de logs y bitacora
+
+```bash
+ls -lh logs/
+cat logs/$(ls -t logs | head -1)
+docker exec -it pg_primary psql -U postgres -d ventas -P pager=off -c "SELECT id_evento, tipo_operacion, descripcion FROM fn_consultar_bitacora('CARGA_MASIVA', NULL, 3);"
+```
+
+
+
+## BORRAR TODO EL ENTORNO
+```bash
+docker rm -f pg_secondary 2>/dev/null
+docker compose down -v
+docker compose up -d
+docker compose ps
+```
+
+## borrar solo la base ventas
+```bash
+docker exec -it pg_primary dropdb --force -U postgres ventas
+docker exec -it pg_primary createdb -U postgres ventas
+```
+
+### cargar TODO
+
+```bash
+for f in sql/01_schema.sql sql/02_bitacora.sql sql/03_sp_procesar_ventas.sql sql/04_triggers.sql; do
+  docker exec -i pg_primary psql -U postgres -d ventas -v ON_ERROR_STOP=1 < $f
+done
+```
