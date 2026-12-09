@@ -23,12 +23,11 @@
 | Producto → Detalle | 1:N |
 | Categoría → Producto | 1:N |
 
+# Archivos Truncate y Carga .sql
+1. **truncate.sql**
+   Limpiar | 
+   Elimina los registros anteriores de staging_ventas.
 
-
-Esto es una prueba para ver si funciona la rama de Git
-Esto es una prueba para ver si funciona la rama de Git
-Esto es una prueba para ver si funciona la rama de Git
-Esto es una prueba para ver si funciona la rama de Git
-vEsto es una prueba para ver si funciona la rama de Git
-Esto es una prueba para ver si funciona la rama de Git
-vv
+2. **carga.sql**
+   Importar |
+   Carga los datos del CSV en staging_ventas.
