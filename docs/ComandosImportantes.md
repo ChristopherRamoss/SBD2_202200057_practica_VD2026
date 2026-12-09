@@ -143,6 +143,8 @@ Restauramos Triggers
 
     * docker exec -it pg_primary psql -U postgres -d ventas_restaurada -P pager=off -c "SELECT codigo_producto, nombre FROM producto WHERE codigo_producto = 'PROD-0001';"
 
+    * docker exec -it pg_primary psql -U postgres -d ventas_restaurada -P pager=off -c "SELECT count(*) FROM categoria;"
+
 --- 
  Eliminar la base restaurada
  * docker exec -it pg_primary dropdb -U postgres ventas_restaurada
