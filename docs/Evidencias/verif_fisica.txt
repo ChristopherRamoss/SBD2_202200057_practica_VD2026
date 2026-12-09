@@ -1,0 +1,10 @@
+        tabla         |  filas  
+----------------------+---------
+ categoria            |       9
+ cliente              |    2000
+ producto             |      50
+ venta                |  333308
+ detalle_venta        | 1000000
+ bitacora_operaciones |      39
+(6 rows)
+

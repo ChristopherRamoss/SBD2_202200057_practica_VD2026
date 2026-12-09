@@ -148,3 +148,56 @@ Restauramos Triggers
 --- 
  Eliminar la base restaurada
  * docker exec -it pg_primary dropdb -U postgres ventas_restaurada
+
+ # RESPALDO FISICO
+
+1. Operaciones previas (insert, update y delete)
+2. Foto de referencia de la base original
+3. Crear el usuario con permiso de replicación          (ya lo cree)
+4. Permitir la conexión de replicación en `pg_hba.conf` (ya lo cree)
+5. Crear el segundo contenedor (puerto 5433)
+6. Ejecutar `pg_basebackup`
+7. Llevar la copia al segundo contenedor y ajustar permisos
+8. Arrancar la segunda instancia
+9. Verificar y comparar
+
+
+* docker exec -it pg_primary psql -U postgres -d ventas -c "INSERT INTO categoria (nombre) VALUES ('Categoria fisica');"
+* docker exec -it pg_primary psql -U postgres -d ventas -c "UPDATE producto SET nombre = nombre || ' (pre-fisico)' WHERE codigo_producto = 'PROD-0003';"
+* docker exec -it pg_primary psql -U postgres -d ventas -c "DELETE FROM categoria WHERE nombre = 'Categoria nueva';"
+
+    * docker exec -i pg_primary psql -U postgres -d ventas -P pager=off < sql/05_verificacion.sql | tee docs/Evidencias/verif_pre_fisico.txt
+
+
+* docker exec -it pg_primary psql -U postgres -c "CREATE ROLE replicador WITH LOGIN REPLICATION PASSWORD 'replica123';"
+
+    * docker exec pg_primary grep -n replication /var/lib/postgresql/data/pg_hba.conf
+    * docker exec -u postgres pg_primary sed -i '1i host replication replicador 127.0.0.1/32 scram-sha-256' /var/lib/postgresql/data/pg_hba.conf
+    * docker exec -it pg_primary psql -U postgres -c "SELECT pg_reload_conf();"
+    * docker exec -it pg_primary psql -U postgres -P pager=off -c "SELECT line_number, database, user_name, address, auth_method FROM pg_hba_file_rules WHERE 'replication' = ANY(database);"
+
+* docker run -d --name pg_secondary -p 5433:5433 postgres:17 sleep infinity
+
+    * docker exec -u postgres -e PGPASSWORD=replica123 pg_primary pg_basebackup -h 127.0.0.1 -p 5432 -U replicador -D /tmp/base_backup -Fp -X stream -c fast -P -v
+
++ docker cp pg_primary:/tmp/base_backup - | docker cp - pg_secondary:/var/lib/postgresql/
++ docker exec pg_secondary chown -R postgres:postgres /var/lib/postgresql/base_backup
++ docker exec pg_secondary chmod 700 /var/lib/postgresql/base_backup
+
+    + docker exec -u postgres pg_secondary pg_ctl -D /var/lib/postgresql/base_backup -o "-p 5433" -l /tmp/pg_secondary.log start
+    + docker exec pg_secondary cat /tmp/pg_secondary.log
+
+* docker exec -i pg_secondary psql -U postgres -p 5433 -d ventas -P pager=off < sql/05_verificacion.sql | tee docs/Evidencias/verif_fisica.txt
+* diff docs/Evidencias/verif_pre_fisico.txt docs/Evidencias/verif_fisica.txt && echo "IDENTICAS"
+* docker exec -it pg_secondary psql -U postgres -p 5433 -d ventas -P pager=off -c "SELECT nombre FROM producto WHERE codigo_producto = 'PROD-0003';"
+* docker exec -it pg_secondary psql -U postgres -p 5433 -P pager=off -c "\l"
+* docker exec -it pg_secondary psql -U postgres -p 5433 -d ventas -P pager=off -c "SELECT tgname, tgrelid::regclass FROM pg_trigger WHERE NOT tgisinternal;"
+* PGPASSWORD=postgres psql -h localhost -p 5433 -U postgres -d ventas -c "SELECT count(*) FROM venta;"
+
+### Para repetir desde cero
+
+```bash
+docker rm -f pg_secondary
+docker exec pg_primary rm -rf /tmp/base_backup
+```
+
