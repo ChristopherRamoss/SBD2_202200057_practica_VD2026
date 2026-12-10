@@ -196,10 +196,9 @@ Restauramos Triggers
 
 ### Para repetir desde cero
 
-```bash
-docker rm -f pg_secondary
-docker exec pg_primary rm -rf /tmp/base_backup
-```
+
+* docker rm -f pg_secondary
+* docker exec pg_primary rm -rf /tmp/base_backup
 
 
 # SCRIPT .sh

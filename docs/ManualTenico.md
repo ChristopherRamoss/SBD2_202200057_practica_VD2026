@@ -93,3 +93,47 @@
 | `backups/` | Almacenamiento de los respaldos lógicos. |
 | `docs/Evidencias/` | Almacenamiento de las salidas y evidencias del proyecto. |
 
+## Funcionamiento del script
+
+La automatización permite ejecutar todo el proceso de carga mediante una sola instrucción, evitando tener que ejecutar manualmente 
+
+cada archivo SQL y cada operación de importación.
+El proceso se divide en seis etapas:
+
+| Etapa | Descripción |
+|---|---|
+| 1. Validación del archivo | Comprueba que el CSV exista, sea un archivo válido, tenga permisos de lectura y no esté vacío. |
+| 2. Verificación del servidor | Comprueba que PostgreSQL esté disponible mediante `pg_isready`. |
+| 3. Limpieza de staging | Ejecuta `truncate.sql` para eliminar los registros anteriores de `staging_ventas`. |
+| 4. Carga masiva | Utiliza `\copy` para importar directamente los registros del CSV hacia `staging_ventas`. |
+| 5. Procesamiento | Ejecuta el procedimiento almacenado `sp_procesar_ventas()`. |
+| 6. Consulta de resultados | Obtiene el último evento de carga masiva registrado en la bitácora. |
+
+
+## Respaldo y recuperación física
+
+El proyecto implementa un segundo mecanismo de protección de información mediante un respaldo físico de PostgreSQL.
+
+A diferencia del respaldo lógico, que utiliza `pg_dump` para generar una copia de una base de datos, el respaldo físico copia los archivos del clúster completo de PostgreSQL.
+
+Para este procedimiento se utiliza la herramienta `pg_basebackup`.
+
+
+## Creación de la segunda instancia
+
+Se crea un segundo contenedor denominado `pg_secondary`, utilizando PostgreSQL 17.
+
+Esta instancia utiliza el puerto `5433`, mientras que la instancia original utiliza el puerto `5432`.
+
+La separación permite mantener ambos servidores activos simultáneamente y realizar comparaciones entre la base original y la recuperada.
+
+
+# Conclusión general
+
+El proyecto integra diferentes mecanismos para administrar, procesar y proteger información de ventas mediante PostgreSQL 17 y Docker.
+
+La implementación incluye un modelo relacional normalizado, importación de datos desde archivos CSV, procesamiento mediante procedimientos almacenados, auditoría mediante triggers y bitácoras, automatización con Bash y mecanismos de respaldo lógico y físico.
+
+El respaldo lógico permite recuperar una base de datos específica, mientras que el respaldo físico permite recuperar el clúster completo de PostgreSQL en una segunda instancia.
+
+Finalmente, los mecanismos de verificación, logs y auditoría facilitan el seguimiento de las operaciones y permiten comprobar la integridad de la información.
